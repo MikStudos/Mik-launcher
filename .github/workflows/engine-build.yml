@@ -1,0 +1,64 @@
+name: Mik Launcher Engine Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/engine-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-engine:
+    name: Build Android Java engine
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Amethyst engine
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: v3_openjdk
+          path: engine
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download OpenJDK 8 runtime
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: engine/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: "9.6.1"
+
+      - name: Generate language list
+        working-directory: engine
+        run: |
+          chmod +x scripts/languagelist_updater.sh
+          ./scripts/languagelist_updater.sh
+
+      - name: Build debug APK
+        working-directory: engine
+        run: gradle :app_pojavlauncher:assembleDebug --no-daemon
+
+      - name: Upload engine APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MikLauncher-engine-debug
+          path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
