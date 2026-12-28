@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MikLauncherApp(onPlay: () -> Unit) {
+    val context = LocalContext.current
     var nickname by remember { mutableStateOf("Player") }
     var version by remember { mutableStateOf("1.21.11") }
     var loader by remember { mutableStateOf("Vanilla") }
@@ -231,7 +233,7 @@ private fun MikLauncherApp(onPlay: () -> Unit) {
                                 builds = builds + "${buildName.trim()}|$buildVersion|$buildLoader"
                                 buildName = ""
                                 showCreateBuild = false
-                                Toast.makeText(this@MainActivity, "Сборка создана", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Сборка создана", Toast.LENGTH_SHORT).show()
                             }
                         }) { Text("Создать", color = Lilac) }
                     },
