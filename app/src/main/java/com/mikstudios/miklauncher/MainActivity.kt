@@ -56,6 +56,11 @@ private fun MikLauncherApp(onPlay: () -> Unit) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showVersions by remember { mutableStateOf(false) }
     var showRam by remember { mutableStateOf(false) }
+    var showCreateBuild by remember { mutableStateOf(false) }
+    var buildName by remember { mutableStateOf("") }
+    var buildVersion by remember { mutableStateOf("1.21.11") }
+    var buildLoader by remember { mutableStateOf("Fabric") }
+    var builds by remember { mutableStateOf(listOf("Чистая игра|1.21.11|Vanilla")) }
 
     Box(
         Modifier.fillMaxSize().background(
@@ -169,9 +174,69 @@ private fun MikLauncherApp(onPlay: () -> Unit) {
             }
 
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SmallFeature(Icons.Default.Extension, "Моды", "Локальные файлы", Modifier.weight(1f))
-                SmallFeature(Icons.Default.Folder, "Сборки", "Профили игры", Modifier.weight(1f))
+            SectionTitle("МОИ СБОРКИ")
+            CardPanel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Свои игровые профили", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Разные версии, загрузчики и наборы модов", color = Muted, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.Inventory2, null, tint = Lilac, modifier = Modifier.size(26.dp))
+                }
+                Spacer(Modifier.height(12.dp))
+                builds.forEach { entry ->
+                    val parts = entry.split("|")
+                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(Color(0xFF100A1D), RoundedCornerShape(11.dp)).padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Folder, null, tint = Lilac)
+                        Spacer(Modifier.width(9.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(parts.getOrElse(0) { "Сборка" }, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text("${parts.getOrElse(1) { "" }} • ${parts.getOrElse(2) { "" }}", color = Muted, fontSize = 10.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { showCreateBuild = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(13.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Purple), colors = ButtonDefaults.outlinedButtonColors(contentColor = Lilac)) {
+                    Icon(Icons.Default.Add, null)
+                    Spacer(Modifier.width(7.dp))
+                    Text("СОЗДАТЬ СБОРКУ", fontWeight = FontWeight.Bold)
+                }
+            }
+            if (showCreateBuild) {
+                AlertDialog(
+                    onDismissRequest = { showCreateBuild = false },
+                    containerColor = Panel,
+                    title = { Text("Новая сборка", color = Color.White, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedTextField(value = buildName, onValueChange = { buildName = it.take(32) }, label = { Text("Название сборки") }, singleLine = true)
+                            Text("Версия: $buildVersion", color = Muted, fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                listOf("1.21.11", "1.21.4", "1.20.1", "1.19.4", "1.16.5").forEach { v ->
+                                    FilterChip(selected = buildVersion == v, onClick = { buildVersion = v }, label = { Text(v, fontSize = 9.sp) })
+                                }
+                            }
+                            Text("Загрузчик", color = Muted, fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                listOf("Vanilla", "Fabric", "Forge", "NeoForge").forEach { l ->
+                                    FilterChip(selected = buildLoader == l, onClick = { buildLoader = l }, label = { Text(l, fontSize = 9.sp) })
+                                }
+                            }
+                            Text("Моды можно будет добавить в профиль после создания.", color = Muted, fontSize = 10.sp)
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            if (buildName.isNotBlank()) {
+                                builds = builds + "${buildName.trim()}|$buildVersion|$buildLoader"
+                                buildName = ""
+                                showCreateBuild = false
+                                Toast.makeText(this@MainActivity, "Сборка создана", Toast.LENGTH_SHORT).show()
+                            }
+                        }) { Text("Создать", color = Lilac) }
+                    },
+                    dismissButton = { TextButton(onClick = { showCreateBuild = false }) { Text("Отмена", color = Muted) } }
+                )
             }
             Spacer(Modifier.height(22.dp))
             Button(
