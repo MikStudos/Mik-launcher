@@ -64,6 +64,16 @@ private fun MikLauncherApp(onPlay: () -> Unit) {
     var buildLoader by remember { mutableStateOf("Fabric") }
     var builds by remember { mutableStateOf(listOf("Чистая игра|1.21.11|Vanilla")) }
 
+    if (selectedTab != 0) {
+        MikLauncherSection(
+            selectedTab = selectedTab,
+            builds = builds,
+            onSelectTab = { selectedTab = it },
+            onCreateBuild = { selectedTab = 0; showCreateBuild = true }
+        )
+        return
+    }
+
     Box(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0xFF18072D), Night, Color(0xFF100821)))
@@ -262,6 +272,80 @@ private fun MikLauncherApp(onPlay: () -> Unit) {
                         icon = { Icon(pair.second, null) },
                         label = { Text(pair.first, fontSize = 10.sp) },
                         colors = NavigationBarItemDefaults.colors(selectedIconColor = Lilac, selectedTextColor = Lilac, indicatorColor = Color(0xFF3A185E), unselectedIconColor = Muted, unselectedTextColor = Muted)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MikLauncherSection(
+    selectedTab: Int,
+    builds: List<String>,
+    onSelectTab: (Int) -> Unit,
+    onCreateBuild: () -> Unit
+) {
+    val titles = listOf("Главная", "Сборки", "Моды", "Настройки")
+    val descriptions = listOf(
+        "Главный экран лаунчера",
+        "Твои игровые профили",
+        "Управление модами",
+        "Параметры лаунчера"
+    )
+    Box(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xFF18072D), Night, Color(0xFF100821)))
+        )
+    ) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)
+        ) {
+            Text("MIK", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+            Text("LAUNCHER  •  ${titles[selectedTab].uppercase()}", color = Lilac, fontSize = 11.sp, letterSpacing = 2.sp)
+            Spacer(Modifier.height(24.dp))
+            Text(titles[selectedTab], color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text(descriptions[selectedTab], color = Muted, fontSize = 13.sp)
+            Spacer(Modifier.height(18.dp))
+            when (selectedTab) {
+                1 -> {
+                    builds.forEach { entry ->
+                        val parts = entry.split("|")
+                        CardPanel {
+                            Text(parts.getOrElse(0) { "Сборка" }, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text("${parts.getOrElse(1) { "" }} • ${parts.getOrElse(2) { "" }}", color = Muted, fontSize = 12.sp)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    OutlinedButton(onClick = onCreateBuild, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Add, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("СОЗДАТЬ СБОРКУ")
+                    }
+                }
+                2 -> CardPanel {
+                    Text("Моды появятся здесь", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Сначала выбери или создай сборку. Поддержка установки модов ещё разрабатывается.", color = Muted, fontSize = 12.sp)
+                }
+                3 -> CardPanel {
+                    Text("Настройки лаунчера", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Настройки Java Runtime, памяти и загрузок будут добавлены при подключении игрового движка.", color = Muted, fontSize = 12.sp)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+            NavigationBar(containerColor = Color(0xFF100A1D), tonalElevation = 0.dp) {
+                val icons = listOf(Icons.Default.Home, Icons.Default.Inventory2, Icons.Default.Extension, Icons.Default.Settings)
+                titles.forEachIndexed { index, title ->
+                    NavigationBarItem(
+                        selected = selectedTab == index,
+                        onClick = { onSelectTab(index) },
+                        icon = { Icon(icons[index], null) },
+                        label = { Text(title, fontSize = 10.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Lilac, selectedTextColor = Lilac,
+                            indicatorColor = Color(0xFF3A185E),
+                            unselectedIconColor = Muted, unselectedTextColor = Muted
+                        )
                     )
                 }
             }
